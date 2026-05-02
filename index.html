@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Adam Arte — Arte em Madeira</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf8f5; --surface: #ffffff; --text: #2c2416; --text-secondary: #6b5e4a;
+            --accent: #8b6914; --accent-hover: #6b4f0e; --border: #e5ddd0;
+            --wood-light: #d4b896; --wood-medium: #b8956a; --wood-dark: #5c3d2e;
+            --shadow-sm: 0 1px 3px rgba(44,36,22,0.06); --shadow-md: 0 4px 20px rgba(44,36,22,0.08);
+            --shadow-lg: 0 12px 40px rgba(44,36,22,0.12); --radius: 16px; --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; font-size: 16px; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
+        h1,h2,h3,h4,.serif { font-family:'Cormorant Garamond',serif; font-weight:500; letter-spacing:-0.01em; }
+
+        /* ========== HEADER RESPONSIVO ========== */
+        header {
+            position: fixed; top:0; left:0; width:100%; z-index:100;
+            background: rgba(250,248,245,0.95); backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent; transition: all var(--transition);
+            padding: 0 1.2rem;
+        }
+        header.scrolled { border-bottom-color: var(--border); box-shadow: var(--shadow-sm); }
+        .header-inner {
+            max-width: 1300px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 60px;
+        }
+        .logo {
+            font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600;
+            color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.4rem;
+            letter-spacing: 0.02em;
+        }
+        .logo-icon {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--wood-light), var(--wood-medium));
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+        nav { display: flex; gap: 1.8rem; }
+        nav a {
+            text-decoration: none; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500;
+            letter-spacing: 0.04em; text-transform: uppercase; position: relative; padding: 0.2rem 0;
+        }
+        nav a::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px;
+            background: var(--accent); transition: width var(--transition);
+        }
+        nav a:hover, nav a.active { color: var(--text); }
+        nav a:hover::after, nav a.active::after { width: 100%; }
+
+        .cart-btn {
+            background: var(--surface); border: 1.5px solid var(--border); cursor: pointer;
+            padding: 0.45rem 1.1rem; border-radius: 50px; font-family: 'Inter', sans-serif;
+            font-size: 0.8rem; font-weight: 500; color: var(--text);
+            display: flex; align-items: center; gap: 0.4rem;
+            transition: all var(--transition); letter-spacing: 0.02em;
+        }
+        .cart-btn:hover { border-color: var(--wood-medium); box-shadow: var(--shadow-sm); }
+        .cart-count {
+            background: var(--accent); color: #fff; font-size: 0.65rem; width: 18px; height: 18px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600;
+            transition: transform 0.25s ease;
+        }
+        .cart-count.bump { transform: scale(1.4); }
+
+        .mobile-menu-btn {
+            display: none; background: none; border: none; cursor: pointer; padding: 0.5rem;
+            flex-direction: column; gap: 4px; z-index: 10;
+        }
+        .mobile-menu-btn span {
+            display: block; width: 20px; height: 2px;
+            background: var(--text); border-radius: 1px;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+        .mobile-menu-btn.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .mobile-menu-btn.open span:nth-child(2) { opacity: 0; }
+        .mobile-menu-btn.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+        @media (max-width: 768px) {
+            .header-inner { height: 56px; }
+            .logo { font-size: 1.2rem; }
+            nav {
+                display: none;
+                position: absolute; top: 56px; left: 0;
+                width: 100%; background: rgba(250,248,245,0.98);
+                backdrop-filter: blur(20px); padding: 1.5rem 2rem;
+                flex-direction: column; gap: 1.2rem;
+                border-bottom: 1px solid var(--border);
+                box-shadow: var(--shadow-md);
+                z-index: 99;
+            }
+            nav.show { display: flex; }
+            .mobile-menu-btn { display: flex; }
+            .cart-btn { padding: 0.4rem 1rem; font-size: 0.75rem; }
+        }
+
+        /* ========== HERO E SEÇÕES ========== */
+        .hero { min-height: 60vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:7rem 1.5rem 3rem; background:var(--bg); }
+        .hero h1 { font-size:clamp(2rem,6vw,3.5rem); font-weight:300; margin-bottom:1rem; }
+        .hero em { font-style:italic; color:var(--accent); }
+        .btn { display:inline-block; padding:0.8rem 2rem; border-radius:50px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:500; letter-spacing:0.03em; text-transform:uppercase; cursor:pointer; transition:all var(--transition); text-decoration:none; border:none; }
+        .btn-primary { background:var(--text); color:#fff; }
+        .btn-primary:hover { background:var(--wood-dark); box-shadow:var(--shadow-md); transform:translateY(-2px); }
+        .btn-outline { background:transparent; color:var(--text); border:1.5px solid var(--text); margin-left:0.5rem; }
+        .btn-outline:hover { background:var(--text); color:#fff; }
+        section { padding:4rem 1.5rem; max-width:1300px; margin:0 auto; }
+        .section-header { text-align:center; margin-bottom:2.5rem; }
+        .section-header h2 { font-size:2rem; font-weight:400; }
+        .section-divider { width:50px; height:2px; background:var(--wood-medium); margin:1rem auto 0; }
+        .filters { display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:2rem; }
+        .filter-btn { padding:0.5rem 1.2rem; border-radius:50px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; font-size:0.8rem; color:var(--text-secondary); }
+        .filter-btn.active { background:var(--text); color:#fff; border-color:var(--text); }
+        .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.5rem; }
+        .product-card { background:var(--surface); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer; border:1px solid transparent; transition:all var(--transition); }
+        .product-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-4px); border-color:var(--border); }
+        .product-image { width:100%; aspect-ratio:4/3; object-fit:cover; background:#f0ebe0; }
+        .product-info { padding:1.2rem; }
+        .product-category { font-size:0.7rem; text-transform:uppercase; color:var(--accent); font-weight:600; }
+        .product-name { font-size:1.3rem; font-family:'Cormorant Garamond',serif; margin-bottom:0.5rem; }
+        .product-footer { display:flex; justify-content:space-between; align-items:center; margin-top:0.8rem; }
+        .product-price { font-size:1.2rem; font-weight:600; }
+        .view-details-btn { padding:0.4rem 1rem; border-radius:50px; border:1.5px solid var(--text); background:transparent; cursor:pointer; font-size:0.75rem; text-transform:uppercase; }
+
+        /* MODAIS, CHECKOUT, CARRINHO (mantidos responsivos) */
+        .modal-overlay { position:fixed; inset:0; background:rgba(44,36,22,0.6); z-index:300; display:flex; align-items:center; justify-content:center; padding:1rem; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+        .modal-overlay.open { opacity:1; pointer-events:auto; }
+        .modal { background:var(--surface); border-radius:var(--radius); width:100%; max-width:900px; display:grid; grid-template-columns:1fr; gap:1.5rem; padding:1.5rem; box-shadow:var(--shadow-lg); max-height:90vh; overflow-y:auto; position:relative; }
+        @media (min-width: 768px) { .modal { grid-template-columns:1fr 1fr; padding:2.5rem; } }
+        .modal-close { position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.8rem; cursor:pointer; color:var(--text-secondary); z-index:2; }
+        .modal-image-container { display:flex; flex-direction:column; align-items:center; }
+        .modal-image { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:var(--radius-sm); background:#f0ebe0; }
+        .img-nav { display:flex; gap:0.5rem; margin-top:0.8rem; align-items:center; }
+        .img-dot { width:10px; height:10px; border-radius:50%; background:var(--border); cursor:pointer; }
+        .img-dot.active { background:var(--accent); }
+        .img-arrow { background:var(--surface); border:1px solid var(--border); border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        .modal-details { display:flex; flex-direction:column; gap:0.8rem; }
+        .modal-category { font-size:0.7rem; text-transform:uppercase; color:var(--accent); }
+        .modal-name { font-size:1.8rem; }
+        .modal-description { color:var(--text-secondary); }
+        .modal-price { font-size:1.6rem; font-weight:600; }
+        .modal-frame-selector { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .modal-frame-option { padding:0.4rem 1rem; border-radius:50px; border:1.5px solid var(--border); background:var(--bg); cursor:pointer; font-size:0.8rem; }
+        .modal-frame-option.selected { border-color:var(--accent); background:#f5f0e6; }
+        .frame-swatch { width:18px; height:18px; border-radius:4px; border:1px solid #ccc; }
+        .frame-swatch.natural { background:#c8a27a; } .frame-swatch.black { background:#2c2c2c; }
+        .modal-actions { display:flex; gap:0.8rem; margin-top:auto; }
+        .btn-add-cart,.btn-finalize { padding:0.7rem 1.4rem; border-radius:50px; font-size:0.8rem; }
+
+        .checkout-overlay { position:fixed; inset:0; background:rgba(44,36,22,0.6); z-index:400; display:flex; align-items:center; justify-content:center; padding:1rem; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+        .checkout-overlay.open { opacity:1; pointer-events:auto; }
+        .checkout-modal { background:var(--surface); border-radius:var(--radius); width:100%; max-width:600px; padding:1.5rem; box-shadow:var(--shadow-lg); max-height:90vh; overflow-y:auto; }
+        .checkout-close { position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.5rem; cursor:pointer; }
+        .checkout-title { font-size:1.6rem; margin-bottom:1rem; }
+        .checkout-items { margin-bottom:1rem; }
+        .checkout-item { display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+        .checkout-item-remove { background:none; border:none; color:#c4a07a; cursor:pointer; }
+        .checkout-summary { background:var(--bg); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1rem; }
+        .summary-row { display:flex; justify-content:space-between; margin-bottom:0.4rem; }
+        .summary-row.total { font-weight:700; font-size:1.1rem; border-top:1px solid var(--border); padding-top:0.6rem; }
+        .cep-field,.coupon-field { display:flex; gap:0.5rem; margin-bottom:0.8rem; }
+        .cep-field input,.coupon-field input { flex-grow:1; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border); }
+        .cep-field button,.coupon-field button { padding:0.6rem 1.2rem; border-radius:50px; background:var(--text); color:#fff; border:none; }
+        .address-fields { display:grid; grid-template-columns:1fr; gap:0.5rem; }
+        .address-fields input { padding:0.6rem; border-radius:50px; border:1.5px solid var(--border); }
+        .payment-options { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+        .payment-option { padding:0.5rem 1rem; border-radius:50px; border:1.5px solid var(--border); cursor:pointer; background:var(--bg); font-size:0.85rem; }
+        .payment-option.selected { border-color:var(--accent); background:#f5f0e6; font-weight:600; }
+        .btn-checkout-final { width:100%; padding:0.9rem; background:var(--text); color:#fff; border:none; border-radius:50px; font-weight:600; text-transform:uppercase; cursor:pointer; }
+        .pix-img { max-width:180px; margin:0 auto; display:block; }
+        .cart-overlay { position:fixed; inset:0; background:rgba(44,36,22,0.4); z-index:200; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+        .cart-overlay.open { opacity:1; pointer-events:auto; }
+        .cart-sidebar { position:fixed; top:0; right:-100%; width:100%; max-width:400px; height:100vh; background:var(--surface); z-index:201; box-shadow:var(--shadow-lg); transition:right var(--transition); display:flex; flex-direction:column; border-radius:var(--radius) 0 0 var(--radius); overflow-y:auto; }
+        .cart-sidebar.open { right:0; }
+        .cart-header { padding:1.2rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+        .cart-items { padding:1rem; display:flex; flex-direction:column; gap:1rem; }
+        .cart-item { padding-bottom:0.8rem; border-bottom:1px solid var(--border); font-size:0.9rem; }
+        .cart-item-main { display:flex; gap:0.8rem; align-items:center; }
+        .cart-item-img { width:45px; height:45px; border-radius:6px; object-fit:cover; }
+        .cart-footer { padding:1rem; border-top:1px solid var(--border); }
+        .cart-total { display:flex; justify-content:space-between; font-weight:600; }
+        .cart-checkout-btn { width:100%; padding:0.8rem; background:var(--text); color:#fff; border:none; border-radius:50px; margin-top:0.8rem; }
+        .frame-selector { display:flex; gap:0.3rem; font-size:0.7rem; margin-top:0.3rem; }
+        .frame-option { padding:0.2rem 0.4rem; border-radius:20px; border:1px solid var(--border); background:var(--bg); cursor:pointer; }
+
+        .about-section { background:var(--surface); border-radius:var(--radius); padding:2rem; max-width:900px; margin:2rem auto; text-align:center; }
+        .about-text h2 { font-size:2rem; }
+        .contact-section { max-width:700px; margin:0 auto; text-align:center; }
+        .contact-form { display:flex; flex-direction:column; gap:0.8rem; }
+        .contact-form input,.contact-form textarea { width:100%; padding:0.8rem; border-radius:var(--radius-sm); border:1.5px solid var(--border); }
+        .contact-form button { align-self:flex-start; padding:0.8rem 2rem; background:var(--text); color:#fff; border:none; border-radius:50px; cursor:pointer; }
+        .whatsapp-option { margin-top:1.5rem; }
+        .btn-whatsapp { background:#25D366; color:#fff; padding:0.7rem 1.5rem; border-radius:50px; text-decoration:none; font-weight:600; }
+        footer { text-align:center; padding:2rem; border-top:1px solid var(--border); color:var(--text-secondary); font-size:0.85rem; }
+        .toast { position:fixed; bottom:1rem; left:50%; transform:translateX(-50%) translateY(120px); background:var(--text); color:#fff; padding:0.7rem 1.5rem; border-radius:50px; z-index:500; transition:transform 0.35s; font-size:0.85rem; }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="header-inner">
+            <a href="#" class="logo"><span class="logo-icon">🌿</span>Adam Arte</a>
+            <nav id="nav">
+                <a href="#galeria">Galeria</a>
+                <a href="#sobre">Sobre</a>
+                <a href="#contato">Contato</a>
+            </nav>
+            <button class="cart-btn" id="cartBtn">🛒 Carrinho <span class="cart-count" id="cartCount">0</span></button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h1>Arte que <em>respira</em> madeira</h1>
+            <p style="color:var(--text-secondary); max-width:450px; margin:0 auto 2rem;">Esculturas, quadros pirografados e peças únicas feitas à mão.</p>
+            <a href="#galeria" class="btn btn-primary">Ver Galeria</a>
+            <a href="#contato" class="btn btn-outline">Encomendar</a>
+        </div>
+    </section>
+
+    <section id="galeria">
+        <div class="section-header"><h2>Obras Disponíveis</h2><div class="section-divider"></div></div>
+        <div class="filters" id="filters">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="quadro">Quadros</button>
+            <button class="filter-btn" data-filter="escultura">Esculturas</button>
+            <button class="filter-btn" data-filter="tabua">Tábuas</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <section id="sobre">
+        <div class="about-section"><div class="about-text">
+            <h2>Adailson Santos</h2>
+            <p>Há mais de 4 anos transformo madeira em arte. Isso tudo começou pelo amor,
+                    amor a arte feita com esse material incrivel, como um refúgio as artes de madeira
+                    começaram a tomar forma um paixão de criança que enfim tive coragem de colocar em pratica
+                    cada dia me inspiro em coisas e transformo sentimos e inspirações em minha arte</p>
+            <p>Não produzo em série. Cada obra é única, pensada para quem valoriza o tempo lento e a beleza imperfeita do feito à mão.</p>
+            <p style="font-style:italic; color:var(--accent);">— Adailson Santos</p>
+        </div></div>
+    </section>
+
+    <section id="contato">
+        <div class="contact-section">
+            <div class="section-header"><h2>Encomendas & Dúvidas</h2><div class="section-divider"></div></div>
+            <form class="contact-form" id="contactForm">
+                <input type="text" name="nome" placeholder="Seu nome" required>
+                <input type="email" name="email" placeholder="Seu e-mail" required>
+                <textarea name="mensagem" placeholder="Descreva a obra que deseja..." required></textarea>
+                <button type="submit">Enviar Mensagem</button>
+            </form>
+            <div class="whatsapp-option">
+                <span>ou fale direto pelo</span>
+                <a href="https://wa.me/5547999818660" target="_blank" class="btn-whatsapp">📱 WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <footer><p>© 2026 <span style="color:var(--accent);">Adam Arte</span> — Arte em madeira com alma.</p></footer>
+
+    <!-- Modal Detalhes -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-image-container">
+                <img class="modal-image" id="modalImage" src="" alt="">
+                <div class="img-nav">
+                    <button class="img-arrow" id="imgPrev">←</button>
+                    <div id="imgDots"></div>
+                    <button class="img-arrow" id="imgNext">→</button>
+                </div>
+            </div>
+            <div class="modal-details">
+                <span class="modal-category" id="modalCategory"></span>
+                <h2 class="modal-name" id="modalName"></h2>
+                <p class="modal-description" id="modalDescription"></p>
+                <div class="modal-price" id="modalPrice"></div>
+                <div class="modal-frame-selector" id="modalFrameSelector"></div>
+                <div class="modal-actions">
+                    <button class="btn-add-cart" id="modalAddCart">Adicionar ao Carrinho</button>
+                    <button class="btn-finalize" id="modalFinalize">Finalizar Compra</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout -->
+    <div class="checkout-overlay" id="checkoutOverlay">
+        <div class="checkout-modal">
+            <button class="checkout-close" id="checkoutClose">&times;</button>
+            <h2 class="checkout-title">Finalizar Pedido</h2>
+            <div class="checkout-items" id="checkoutItems"></div>
+            <div class="cep-area">
+                <div class="cep-field">
+                    <input type="text" id="cepInput" placeholder="Digite seu CEP" maxlength="9">
+                    <button id="buscarCepBtn">Buscar CEP</button>
+                </div>
+                <div id="addressContainer" class="address-fields hidden">
+                    <input type="text" id="rua" placeholder="Rua" readonly>
+                    <input type="text" id="bairro" placeholder="Bairro" readonly>
+                    <input type="text" id="cidade" placeholder="Cidade" readonly>
+                    <input type="text" id="estado" placeholder="Estado" readonly>
+                    <input type="text" id="numero" placeholder="Número">
+                    <input type="text" id="complemento" placeholder="Complemento (opcional)">
+                </div>
+            </div>
+            <div class="coupon-field">
+                <input type="text" id="couponInput" placeholder="Cupom de desconto">
+                <button id="applyCouponBtn">Aplicar</button>
+            </div>
+            <div class="payment-options" id="paymentOptions">
+                <div class="payment-option" data-payment="debito">💳 Débito</div>
+                <div class="payment-option" data-payment="credito">💳 Crédito</div>
+                <div class="payment-option selected" data-payment="pix">📱 Pix</div>
+            </div>
+            <div id="paymentDetails"></div>
+            <div class="checkout-summary">
+                <div class="summary-row"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+                <div class="summary-row"><span>Frete</span><span id="freteValor">R$ 0,00</span></div>
+                <div class="summary-row"><span>Desconto</span><span id="descontoValor">-R$ 0,00</span></div>
+                <div class="summary-row total"><span>Total</span><span id="totalFinal">R$ 0,00</span></div>
+            </div>
+            <button class="btn-checkout-final" id="finalizarPedidoBtn">Finalizar Pedido</button>
+        </div>
+    </div>
+
+    <!-- Carrinho lateral -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header"><h3>Seu Carrinho</h3><button class="cart-close" id="cartClose">&times;</button></div>
+        <div class="cart-items" id="cartItems"><p class="cart-empty">Seu carrinho está vazio.</p></div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+            <button class="cart-checkout-btn" id="cartCheckoutBtn">Finalizar Compra</button>
+        </div>
+    </aside>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const BACKEND_URL = 'https://adamarte.onrender.com';
+
+        const products = [
+            { id:1,name:'Raiz Viva',category:'escultura',categoryLabel:'Escultura',price:2800,description:'Escultura em raiz de eucalipto com acabamento natural. Peça única.',images:['https://images.unsplash.com/photo-1566152248528-54c2db5e0d3a?w=600&q=80','https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=600&q=80'] },
+            { id:2,name:'Maré Baixa',category:'quadro',categoryLabel:'Quadro',price:1600,description:'Quadro pirografado em cedro com detalhes em madrepérola. 60×40cm.',images:['https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=600&q=80','https://images.unsplash.com/photo-1549887534-1541e9326642?w=600&q=80'] },
+            { id:3,name:'Guardião',category:'escultura',categoryLabel:'Escultura',price:4200,description:'Escultura figurativa em ipê reciclado. 45cm de altura.',images:['https://images.unsplash.com/photo-1549887534-1541e9326642?w=600&q=80','https://images.unsplash.com/photo-1566152248528-54c2db5e0d3a?w=600&q=80'] },
+            { id:4,name:'Trama',category:'quadro',categoryLabel:'Quadro',price:1950,description:'Painel geométrico pirografado em freijó com encaixes artesanais. 80×80cm.',images:['https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=600&q=80','https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=600&q=80'] },
+            { id:5,name:'Tábua Rústica',category:'tabua',categoryLabel:'Tábua',price:360,description:'Tábua de corte em angelim, bordas vivas e acabamento natural.',images:['https://images.unsplash.com/photo-1605001011156-cbf0b0f67a51?w=600&q=80','https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&q=80'] },
+            { id:6,name:'Tábua Gourmet',category:'tabua',categoryLabel:'Tábua',price:490,description:'Tábua para servir em nogueira maciça, com alça em corda náutica.',images:['https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&q=80','https://images.unsplash.com/photo-1605001011156-cbf0b0f67a51?w=600&q=80'] }
+        ];
+
+        const frameOptions = { none:{label:'Sem moldura',price:0}, natural:{label:'Natural envernizada',price:120,colorClass:'natural'}, black:{label:'Preta',price:150,colorClass:'black'} };
+        let cart=[],currentFilter='all',currentProduct=null,currentImageIndex=0,selectedFrame='none';
+        let frete=0,desconto=0,paymentMethod='pix';
+        const cupons={'ADAM10':0.10,'ADAM20':0.20};
+
+        const productsGrid=document.getElementById('productsGrid');
+        const cartCount=document.getElementById('cartCount');
+        const cartSidebar=document.getElementById('cartSidebar');
+        const cartOverlay=document.getElementById('cartOverlay');
+        const cartItems=document.getElementById('cartItems');
+        const cartFooter=document.getElementById('cartFooter');
+        const cartTotal=document.getElementById('cartTotal');
+        const toast=document.getElementById('toast');
+        const checkoutOverlay=document.getElementById('checkoutOverlay');
+        const paymentDetails=document.getElementById('paymentDetails');
+        const addressContainer=document.getElementById('addressContainer');
+        const modalOverlay=document.getElementById('modalOverlay');
+        const modalImage=document.getElementById('modalImage');
+        const modalCategory=document.getElementById('modalCategory');
+        const modalName=document.getElementById('modalName');
+        const modalDescription=document.getElementById('modalDescription');
+        const modalPrice=document.getElementById('modalPrice');
+        const modalFrameSelector=document.getElementById('modalFrameSelector');
+        const imgDots=document.getElementById('imgDots');
+
+        function renderProducts(filter='all'){
+            const filtered=filter==='all'?products:products.filter(p=>p.category===filter);
+            productsGrid.innerHTML=filtered.map(p=>`
+                <article class="product-card" data-id="${p.id}">
+                    <img src="${p.images[0]}" alt="${p.name}" class="product-image" loading="lazy">
+                    <div class="product-info">
+                        <span class="product-category">${p.categoryLabel}</span>
+                        <h3 class="product-name">${p.name}</h3>
+                        <div class="product-footer">
+                            <span class="product-price">R$ ${p.price.toLocaleString('pt-BR')}</span>
+                            <button class="view-details-btn">Ver Detalhes</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            document.querySelectorAll('.product-card').forEach(card=>{
+                card.addEventListener('click',(e)=>{
+                    if(e.target.classList.contains('view-details-btn'))return;
+                    openProductModal(parseInt(card.dataset.id));
+                });
+                card.querySelector('.view-details-btn').addEventListener('click',(e)=>{
+                    e.stopPropagation();
+                    openProductModal(parseInt(card.dataset.id));
+                });
+            });
+        }
+
+        function openProductModal(id){
+            const p=products.find(x=>x.id===id);if(!p)return;
+            currentProduct=p;currentImageIndex=0;selectedFrame='none';
+            updateModalImage();modalCategory.textContent=p.categoryLabel;modalName.textContent=p.name;
+            modalDescription.textContent=p.description;updateModalPrice();renderFrameSelector();renderDots();
+            modalOverlay.classList.add('open');document.body.style.overflow='hidden';
+        }
+        function updateModalImage(){if(currentProduct)modalImage.src=currentProduct.images[currentImageIndex];renderDots();}
+        function renderDots(){
+            if(!currentProduct)return;
+            imgDots.innerHTML=currentProduct.images.map((_,i)=>`<div class="img-dot ${i===currentImageIndex?'active':''}" data-index="${i}"></div>`).join('');
+            imgDots.querySelectorAll('.img-dot').forEach(d=>d.addEventListener('click',()=>{currentImageIndex=parseInt(d.dataset.index);updateModalImage();}));
+        }
+        document.getElementById('imgPrev').addEventListener('click',()=>{if(currentProduct){currentImageIndex=(currentImageIndex-1+currentProduct.images.length)%currentProduct.images.length;updateModalImage();}});
+        document.getElementById('imgNext').addEventListener('click',()=>{if(currentProduct){currentImageIndex=(currentImageIndex+1)%currentProduct.images.length;updateModalImage();}});
+        function updateModalPrice(){const fp=(selectedFrame&&frameOptions[selectedFrame])?frameOptions[selectedFrame].price:0;modalPrice.textContent=`R$ ${(currentProduct.price+fp).toLocaleString('pt-BR')}`;}
+        function renderFrameSelector(){
+            if(!currentProduct||currentProduct.category!=='quadro'){modalFrameSelector.innerHTML='';return;}
+            modalFrameSelector.innerHTML=Object.entries(frameOptions).map(([k,o])=>`<div class="modal-frame-option ${selectedFrame===k?'selected':''}" data-frame="${k}">${k!=='none'?`<div class="frame-swatch ${o.colorClass||''}"></div>`:''}${o.label} ${o.price>0?`(+R$${o.price})`:''}</div>`).join('');
+            modalFrameSelector.querySelectorAll('.modal-frame-option').forEach(o=>o.addEventListener('click',()=>{selectedFrame=o.dataset.frame;renderFrameSelector();updateModalPrice();}));
+        }
+        function closeModal(){modalOverlay.classList.remove('open');document.body.style.overflow='';currentProduct=null;}
+        document.getElementById('modalClose').addEventListener('click',closeModal);
+        modalOverlay.addEventListener('click',(e)=>{if(e.target===modalOverlay)closeModal();});
+
+        function addToCartFromModal(){
+            if(!currentProduct)return;
+            const frame=currentProduct.category==='quadro'?selectedFrame:undefined;
+            const existing=cart.find(i=>i.id===currentProduct.id&&i.frame===frame);
+            if(existing)existing.quantity++;else cart.push({...currentProduct,quantity:1,frame});
+            updateCartUI();showToast(`"${currentProduct.name}" adicionado`);cartCount.classList.add('bump');setTimeout(()=>cartCount.classList.remove('bump'),250);closeModal();
+        }
+        function finalizeFromModal(){addToCartFromModal();openCheckout();}
+        document.getElementById('modalAddCart').addEventListener('click',addToCartFromModal);
+        document.getElementById('modalFinalize').addEventListener('click',finalizeFromModal);
+
+        function removeFromCart(id){cart=cart.filter(i=>i.id!==id);updateCartUI();}
+        function setFrame(id,frameKey){const item=cart.find(i=>i.id===id&&i.category==='quadro');if(item){item.frame=frameKey;updateCartUI();}}
+        function updateCartUI(){
+            const totalItems=cart.reduce((s,i)=>s+i.quantity,0);cartCount.textContent=totalItems;
+            if(cart.length===0){cartItems.innerHTML='<p class="cart-empty">Seu carrinho está vazio.</p>';cartFooter.style.display='none';}
+            else{
+                cartItems.innerHTML=cart.map(item=>{
+                    const fp=(item.frame&&frameOptions[item.frame])?frameOptions[item.frame].price:0;
+                    let frameHTML='';
+                    if(item.category==='quadro'){
+                        const cf=item.frame||'none';
+                        frameHTML=`<div class="frame-selector"><span>Moldura:</span>${Object.entries(frameOptions).map(([k,o])=>`<div class="frame-option ${cf===k?'selected':''}" data-id="${item.id}" data-frame="${k}">${k!=='none'?`<div class="frame-swatch ${o.colorClass||''}"></div>`:''}${o.label} ${o.price>0?`(+R$${o.price})`:''}</div>`).join('')}</div>`;
+                    }
+                    return `<div class="cart-item"><div class="cart-item-main"><img src="${item.images[0]}" class="cart-item-img"><div><p class="cart-item-name">${item.name}</p><p>R$ ${item.price.toLocaleString('pt-BR')} × ${item.quantity} ${fp?`+ moldura R$${fp}`:''}</p></div><button class="cart-item-remove" data-id="${item.id}">✕</button></div>${frameHTML}</div>`;
+                }).join('');
+                cartFooter.style.display='block';
+                const total=cart.reduce((s,i)=>{const fp=(i.frame&&frameOptions[i.frame])?frameOptions[i.frame].price:0;return s+(i.price+fp)*i.quantity;},0);
+                cartTotal.textContent=`R$ ${total.toLocaleString('pt-BR')}`;
+            }
+            document.querySelectorAll('.cart-item-remove').forEach(b=>b.addEventListener('click',()=>removeFromCart(parseInt(b.dataset.id))));
+            document.querySelectorAll('.frame-option').forEach(o=>o.addEventListener('click',()=>setFrame(parseInt(o.dataset.id),o.dataset.frame)));
+        }
+        function openCart(){cartSidebar.classList.add('open');cartOverlay.classList.add('open');document.body.style.overflow='hidden';}
+        function closeCart(){cartSidebar.classList.remove('open');cartOverlay.classList.remove('open');document.body.style.overflow='';}
+        document.getElementById('cartBtn').addEventListener('click',openCart);
+        document.getElementById('cartClose').addEventListener('click',closeCart);
+        cartOverlay.addEventListener('click',closeCart);
+        document.getElementById('cartCheckoutBtn').addEventListener('click',()=>{closeCart();openCheckout();});
+
+        function openCheckout(){
+            if(cart.length===0){showToast('Carrinho vazio!');return;}
+            frete=0;desconto=0;paymentMethod='pix';
+            document.getElementById('cepInput').value='';document.getElementById('couponInput').value='';
+            document.getElementById('freteValor').textContent='R$ 0,00';document.getElementById('descontoValor').textContent='-R$ 0,00';
+            document.querySelectorAll('.payment-option').forEach(o=>o.classList.toggle('selected',o.dataset.payment==='pix'));
+            addressContainer.classList.add('hidden');['rua','bairro','cidade','estado','numero','complemento'].forEach(id=>document.getElementById(id).value='');
+            renderCheckoutItems();updateCheckoutSummary();renderPaymentDetails();
+            checkoutOverlay.classList.add('open');document.body.style.overflow='hidden';
+        }
+        function closeCheckout(){checkoutOverlay.classList.remove('open');document.body.style.overflow='';}
+        document.getElementById('checkoutClose').addEventListener('click',closeCheckout);
+        checkoutOverlay.addEventListener('click',(e)=>{if(e.target===checkoutOverlay)closeCheckout();});
+
+        function renderCheckoutItems(){
+            const container=document.getElementById('checkoutItems');
+            container.innerHTML=cart.map(item=>{
+                const fp=(item.frame&&frameOptions[item.frame])?frameOptions[item.frame].price:0;
+                return `<div class="checkout-item"><span class="checkout-item-name">${item.name} ×${item.quantity} ${fp?`(+ moldura R$${fp})`:''}</span><span>R$ ${((item.price+fp)*item.quantity).toLocaleString('pt-BR')}</span><button class="checkout-item-remove" data-id="${item.id}">🗑</button></div>`;
+            }).join('');
+            container.querySelectorAll('.checkout-item-remove').forEach(b=>b.addEventListener('click',()=>{
+                removeFromCart(parseInt(b.dataset.id));
+                if(cart.length===0)closeCheckout();else{renderCheckoutItems();updateCheckoutSummary();}
+                updateCartUI();
+            }));
+        }
+        function getSubtotal(){return cart.reduce((s,i)=>{const fp=(i.frame&&frameOptions[i.frame])?frameOptions[i.frame].price:0;return s+(i.price+fp)*i.quantity;},0);}
+        function getTotal(){return Math.max(0,getSubtotal()+frete-desconto);}
+        function updateCheckoutSummary(){
+            const sub=getSubtotal();
+            document.getElementById('subtotal').textContent=`R$ ${sub.toLocaleString('pt-BR')}`;
+            document.getElementById('freteValor').textContent=`R$ ${frete.toLocaleString('pt-BR')}`;
+            document.getElementById('descontoValor').textContent=`-R$ ${desconto.toLocaleString('pt-BR')}`;
+            document.getElementById('totalFinal').textContent=`R$ ${getTotal().toLocaleString('pt-BR')}`;
+        }
+
+        document.getElementById('buscarCepBtn').addEventListener('click',async()=>{
+            const cep=document.getElementById('cepInput').value.replace(/\D/g,'');
+            if(cep.length!==8){showToast('CEP inválido.');return;}
+            try{
+                const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);const d=await r.json();
+                if(d.erro){showToast('CEP não encontrado.');return;}
+                document.getElementById('rua').value=d.logradouro||'';document.getElementById('bairro').value=d.bairro||'';
+                document.getElementById('cidade').value=d.localidade||'';document.getElementById('estado').value=d.uf||'';
+                addressContainer.classList.remove('hidden');frete=10;showToast('CEP encontrado! Frete: R$ 10,00');updateCheckoutSummary();
+            }catch(e){showToast('Erro ao buscar CEP.');}
+        });
+        document.getElementById('applyCouponBtn').addEventListener('click',()=>{
+            const code=document.getElementById('couponInput').value.trim().toUpperCase();
+            if(cupons[code]){desconto=Math.round(getSubtotal()*cupons[code]);showToast(`Cupom aplicado! ${Math.round(cupons[code]*100)}% de desconto.`);}
+            else{desconto=0;showToast('Cupom inválido.');}
+            updateCheckoutSummary();
+        });
+        document.getElementById('paymentOptions').addEventListener('click',(e)=>{
+            const opt=e.target.closest('.payment-option');if(!opt)return;
+            document.querySelectorAll('.payment-option').forEach(o=>o.classList.remove('selected'));
+            opt.classList.add('selected');paymentMethod=opt.dataset.payment;renderPaymentDetails();
+        });
+
+        function renderPaymentDetails(){
+            const total=getTotal();
+            if(paymentMethod==='debito'||paymentMethod==='credito'){
+                paymentDetails.innerHTML=`
+                    <div class="card-form" style="margin:1rem 0;">
+                        <h4 style="margin-bottom:0.5rem;">Dados do Cartão</h4>
+                        <div style="display:flex; gap:0.5rem;"><input type="text" id="cardNumber" placeholder="Número do cartão" maxlength="19" style="flex:2; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border);"></div>
+                        <input type="text" id="cardName" placeholder="Nome impresso" style="width:100%; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border); margin:0.5rem 0;">
+                        <div style="display:flex; gap:0.5rem;">
+                            <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" style="flex:1; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border);">
+                            <input type="text" id="cardCVV" placeholder="CVV" maxlength="4" style="flex:1; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border);">
+                        </div>
+                        ${paymentMethod==='credito'?`<select id="parcelasSelect" style="width:100%; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border); margin-top:0.5rem;">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}">${n}x de R$ ${(total/n).toFixed(2).replace('.',',')}</option>`).join('')}</select>`:''}
+                        <p style="font-size:0.7rem; color:var(--text-secondary); margin-top:0.5rem;">🔒 Processado com segurança pelo Asaas</p>
+                    </div>`;
+                document.getElementById('cardNumber')?.addEventListener('input',function(e){let v=this.value.replace(/\D/g,'').substring(0,16);this.value=v.replace(/(\d{4})(?=\d)/g,'$1 ');});
+                document.getElementById('cardExpiry')?.addEventListener('input',function(e){let v=this.value.replace(/\D/g,'').substring(0,4);if(v.length>2)v=v.substring(0,2)+'/'+v.substring(2);this.value=v;});
+            } else {
+                paymentDetails.innerHTML=`
+                    <div class="pix-container" style="text-align:center; margin:1rem 0;">
+                        <p>QR Code PIX:</p>
+                        <img id="pixQrImage" src="" alt="QR Code" style="max-width:180px; margin:0 auto; display:none;">
+                        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+                            <input type="text" id="pixCode" readonly value="Gerando..." style="flex:1; padding:0.6rem; border-radius:50px; border:1.5px solid var(--border); font-family:monospace;">
+                            <button id="copyPixBtn" style="padding:0.6rem 1rem; border-radius:50px; background:var(--text); color:#fff; border:none;">Copiar</button>
+                        </div>
+                    </div>`;
+                document.getElementById('copyPixBtn')?.addEventListener('click',()=>{const pix=document.getElementById('pixCode');pix.select();document.execCommand('copy');showToast('Código PIX copiado!');});
+            }
+        }
+
+        document.getElementById('finalizarPedidoBtn').addEventListener('click',async()=>{
+            if(cart.length===0)return;
+            const endereco={rua:document.getElementById('rua').value,numero:document.getElementById('numero').value};
+            if(!endereco.rua||!endereco.numero){showToast('Preencha o CEP e o número.');return;}
+            const total=getTotal(),description=cart.map(i=>i.name).join(', ');
+            const customerName='Cliente Adam Arte',customerEmail='cliente@email.com',customerCpfCnpj='12345678909';
+            try{
+                if(paymentMethod==='pix'){
+                    showToast('Gerando PIX...');
+                    const resp=await fetch(`${BACKEND_URL}/api/pix-payment`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,customerEmail,customerCpfCnpj,value:total,description})});
+                    const data=await resp.json();
+                    if(data.success){
+                        document.getElementById('pixCode').value=data.pixCopiaECola||'';
+                        const qrImg=document.getElementById('pixQrImage');
+                        if(qrImg&&data.pixCopiaECola){
+                            qrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data.pixCopiaECola)}`;
+                            qrImg.style.display='block';
+                        }
+                        showToast('✅ PIX gerado com sucesso!');
+                    } else {
+                        const msg=data.error?.includes('aprovada')?'PIX indisponível. Use outra forma.':data.message;
+                        showToast('Erro: '+msg);
+                    }
+                }else{
+                    const cardNumber=document.getElementById('cardNumber')?.value.replace(/\D/g,''),cardName=document.getElementById('cardName')?.value;
+                    const cardExpiry=document.getElementById('cardExpiry')?.value,cardCVV=document.getElementById('cardCVV')?.value;
+                    if(!cardNumber||cardNumber.length<16||!cardName||!cardExpiry||!cardCVV){showToast('Preencha todos os dados do cartão.');return;}
+                    const [expMonth,expYear]=cardExpiry.split('/');
+                    const installmentCount=paymentMethod==='credito'?parseInt(document.getElementById('parcelasSelect')?.value||1):1;
+                    showToast('Processando pagamento...');
+                    const resp=await fetch(`${BACKEND_URL}/api/card-payment`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,customerEmail,customerCpfCnpj,value:total,description,billingType:paymentMethod==='credito'?'CREDIT_CARD':'DEBIT_CARD',creditCard:{holderName:cardName,number:cardNumber,expiryMonth:expMonth,expiryYear:expYear,ccv:cardCVV},installmentCount,remoteIp:''})});
+                    const data=await resp.json();
+                    if(data.success){showToast(`✅ Pagamento aprovado! Status: ${data.status}`);cart=[];updateCartUI();closeCheckout();}
+                    else showToast('❌ Recusado: '+(data.message||'Tente novamente.'));
+                }
+            }catch(e){showToast('Erro de conexão com o servidor.');console.error(e);}
+        });
+
+        document.getElementById('contactForm').addEventListener('submit',async function(e){
+            e.preventDefault();
+            const nome=this.nome.value.trim(),email=this.email.value.trim(),mensagem=this.mensagem.value.trim();
+            if(!nome||!email||!mensagem){showToast('Preencha todos os campos.');return;}
+            try{
+                const resp=await fetch(`${BACKEND_URL}/api/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,mensagem})});
+                const data=await resp.json();
+                if(data.success){showToast('Mensagem enviada com sucesso! ✨');this.reset();}
+                else showToast('Erro ao enviar: '+data.message);
+            }catch(e){showToast('Erro de conexão.');console.error(e);}
+        });
+
+        let toastTimeout;
+        function showToast(msg){clearTimeout(toastTimeout);toast.textContent=msg;toast.classList.add('show');toastTimeout=setTimeout(()=>toast.classList.remove('show'),2800);}
+
+        document.getElementById('filters').addEventListener('click',e=>{
+            if(e.target.classList.contains('filter-btn')){
+                document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+                e.target.classList.add('active');currentFilter=e.target.dataset.filter;renderProducts(currentFilter);
+            }
+        });
+        window.addEventListener('scroll',()=>header.classList.toggle('scrolled',window.scrollY>30));
+
+        // Mobile menu toggle
+        const mobileMenuBtn=document.getElementById('mobileMenuBtn');
+        const navMenu=document.getElementById('nav');
+        mobileMenuBtn.addEventListener('click',()=>{
+            mobileMenuBtn.classList.toggle('open');
+            navMenu.classList.toggle('show');
+        });
+        // Clica fora para fechar (melhora usabilidade)
+        document.addEventListener('click',(e)=>{
+            if(!e.target.closest('nav') && !e.target.closest('.mobile-menu-btn') && navMenu.classList.contains('show')){
+                navMenu.classList.remove('show');
+                mobileMenuBtn.classList.remove('open');
+            }
+        });
+        window.addEventListener('resize',()=>{
+            if(window.innerWidth>768){
+                navMenu.classList.remove('show');
+                mobileMenuBtn.classList.remove('open');
+            }
+        });
+
+        renderProducts();
+        updateCartUI();
+    </script>
+</body>
+</html>
